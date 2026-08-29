@@ -1,0 +1,29 @@
+/* Injected by electron/main.js on macOS only (titleBarStyle: 'hiddenInset').
+ * Makes the web app's top bar behave like a native toolbar: the traffic lights
+ * are centred in it, content starts to their right, and the bar drags the window.
+ * Never loaded by the browser version. */
+
+html.electron-mac .topbar {
+  -webkit-app-region: drag;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Traffic lights: 3 × 12px + 2 × 8px gaps = 52px, starting at x = 14px. */
+html.electron-mac:not(.electron-fullscreen) .topbar {
+  padding-left: 80px;
+}
+
+/* Anything clickable must opt out of the drag region or it stops responding. */
+html.electron-mac .topbar a,
+html.electron-mac .topbar button,
+html.electron-mac .topbar input,
+html.electron-mac .topbar .search-field {
+  -webkit-app-region: no-drag;
+}
+
+/* user-select: none above must not leak into the search box. */
+html.electron-mac .topbar input {
+  -webkit-user-select: text;
+  user-select: text;
+}

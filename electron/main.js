@@ -6,6 +6,7 @@
 // under the OS user-data folder (e.g. ~/Library/Application Support/PromptVault).
 
 const { app, BrowserWindow, Menu, shell } = require('electron');
+const fs = require('fs');
 const path = require('path');
 
 const isMac = process.platform === 'darwin';
@@ -45,7 +46,8 @@ function createWindow() {
     show: false,
     backgroundColor: '#0f1115',
     titleBarStyle: isMac ? 'hiddenInset' : 'default',
-    trafficLightPosition: { x: 14, y: 14 },
+    // Centre the traffic lights in the app's 60px top bar (12px buttons -> y = 24).
+    trafficLightPosition: { x: 14, y: 24 },
     autoHideMenuBar: !isMac,
     webPreferences: {
       contextIsolation: true,
@@ -56,6 +58,7 @@ function createWindow() {
   });
 
   win.once('ready-to-show', () => win.show());
+  if (isMac) applyMacTitlebar(win);
   win.loadFile(path.join(__dirname, '..', 'index.html'));
 
   // Any link that leaves the app opens in the system browser, never in-app.
@@ -71,6 +74,26 @@ function createWindow() {
   });
 
   return win;
+}
+
+// On macOS the title bar is hidden and the traffic lights float over the page,
+// so the web app's top bar is padded to make room for them and made draggable.
+// Done from here (not in the app's own CSS) so the browser version is untouched.
+const macTitlebarCss = fs.readFileSync(path.join(__dirname, 'mac-titlebar.css'), 'utf8');
+
+function applyMacTitlebar(win) {
+  const wc = win.webContents;
+  const setClass = (name, on) =>
+    wc.executeJavaScript(`document.documentElement.classList.toggle('${name}', ${on})`).catch(() => {});
+
+  wc.on('dom-ready', () => {
+    wc.insertCSS(macTitlebarCss).catch(() => {});
+    setClass('electron-mac', true);
+    setClass('electron-fullscreen', win.isFullScreen());
+  });
+  // The traffic lights disappear in full screen, so the padding goes too.
+  win.on('enter-full-screen', () => setClass('electron-fullscreen', true));
+  win.on('leave-full-screen', () => setClass('electron-fullscreen', false));
 }
 
 // A standard menu is required on macOS for Cmd+C / Cmd+V / Cmd+Q to work.
