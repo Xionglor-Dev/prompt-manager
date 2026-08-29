@@ -7,6 +7,35 @@ Built with plain **HTML + CSS + vanilla JavaScript**; all data lives in your bro
 
 Open `index.html` in any modern browser. No build step, server, or dependencies.
 
+## Desktop app (macOS / Windows / Linux)
+
+The same web app is also packaged as a standalone desktop app with Electron.
+Data is stored in the app's own profile (macOS: `~/Library/Application Support/PromptVault`),
+separate from any browser.
+
+### Install on macOS
+
+1. Download `PromptVault-<version>-mac-arm64.dmg` (Apple Silicon) or `...-mac-x64.dmg` (Intel)
+   from the [Releases](https://github.com/Xionglor-Dev/prompt-manager/releases) page.
+2. Open the DMG and drag **PromptVault** into **Applications**.
+3. The app is not notarized with Apple, so the first launch is blocked with
+   *"Apple could not verify PromptVault is free of malware"*. Click **Done**, then go to
+   **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+   This is only needed once.
+
+   Alternatively, from Terminal: `xattr -dr com.apple.quarantine /Applications/PromptVault.app`
+
+### Build it yourself
+
+```sh
+npm install
+npm start          # run from source
+npm run dist:mac   # build DMG + zip into dist/ (also dist:win, dist:linux)
+```
+
+Pushing a tag such as `v1.0.0` builds all three platforms in GitHub Actions and attaches
+the installers to a GitHub Release (see `.github/workflows/release.yml`).
+
 ## Features
 
 - Create / edit / delete prompts with title, description, category, platform, tags, notes and favorite flag
